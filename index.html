@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DomiTechPC">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- PWA / Android Chrome -->
     <meta name="theme-color" content="#007bff">
     <link rel="manifest" href="manifest.json">
@@ -100,6 +100,7 @@
             margin: 8px 0; background: #e6f2ff; border-left: 4px solid #007bff;
             padding: 8px 10px; font-size: 10px; color: #2b3e50; border-radius: 0 4px 4px 0;
         }
+        .rgpd-box { background: #f5f7fa; border-left-color: #334d5c; }
 
         /* SIGNATURES */
         .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
@@ -311,10 +312,14 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <strong>Engagement de diagnostic :</strong> Recherche de panne facturée <strong>45,00 € TTC</strong>. Cette somme reste due que le client accepte ou refuse le devis de réparation.
     </div>
 
+    <div class="tarif-box rgpd-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <strong>Confidentialité &amp; données personnelles (RGPD) :</strong> Le technicien s'engage à ne consulter, copier ni conserver aucune donnée présente sur l'appareil. Une sauvegarde temporaire n'est réalisée que si l'intervention l'exige (réinstallation, récupération de données) et est supprimée de façon sécurisée au plus tard 7 jours après la restitution. Les informations de ce bon servent uniquement au suivi de l'intervention et à la facturation et ne sont jamais transmises à des tiers. Le client peut demander leur accès, rectification ou suppression à dtpc.assistance@gmail.com. <strong>Par leurs signatures, le client accepte ces conditions et le technicien s'engage à les respecter.</strong>
+    </div>
+
     <div class="signatures">
         <div class="signature-block">
             <strong>Signature du Client</strong><br>
-            <small>(Précédée de "Bon pour dépôt")</small>
+            <small>(Bon pour dépôt — vaut acceptation des conditions ci-dessus)</small>
             <div class="signature-zone" id="zone-c">
                 <canvas class="sig-canvas" id="sig-c"></canvas>
                 <span class="sig-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg> Toucher pour signer</span>
@@ -325,7 +330,7 @@
         </div>
         <div class="signature-block">
             <strong>Signature du Technicien</strong><br>
-            <small>(Prise en charge)</small>
+            <small>(Prise en charge — vaut engagement de confidentialité)</small>
             <div class="signature-zone" id="zone-t">
                 <canvas class="sig-canvas" id="sig-t"></canvas>
                 <span class="sig-placeholder"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg> Toucher pour signer</span>
@@ -524,8 +529,8 @@
     function ouvrirSig(role) {
         currentRole = role;
         var labels = {
-            c: ['Signature du Client',    'Précédée de "Bon pour dépôt"'],
-            t: ['Signature du Technicien','Prise en charge du matériel']
+            c: ['Signature du Client',    'Bon pour dépôt — vaut acceptation des conditions de dépôt et de confidentialité'],
+            t: ['Signature du Technicien','Prise en charge — vaut engagement de confidentialité']
         };
         document.getElementById('ov-title').textContent = labels[role][0];
         document.getElementById('ov-sub').textContent   = labels[role][1];
@@ -568,6 +573,8 @@
         var modele = (document.querySelector('.js-modele') || {}).value || '';
         var num    = (document.querySelector('.js-num')    || {}).value || '';
         var date   = (document.querySelector('.js-date')   || {}).value || '';
+        function esc(v) { return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+        nom = esc(nom); tel = esc(tel); marque = esc(marque); modele = esc(modele); num = esc(num); date = esc(date);
 
         var html = '<!DOCTYPE html><html lang="fr"><head>' +
         '<meta charset="UTF-8">' +
@@ -713,67 +720,6 @@
 
         var w = window.open('', '_blank');
         if (w) { w.document.write(html); w.document.close(); }
-    });
-
-    // EMAIL
-    var emailOverlay = document.getElementById('email-overlay');
-
-    document.getElementById('btn-email').addEventListener('click', function () {
-        var clientMail = (document.querySelector('.js-email') || {}).value || '';
-        document.getElementById('ei1').value = clientMail;
-        document.getElementById('ei2').value = '';
-        emailOverlay.classList.add('active');
-    });
-
-    document.getElementById('email-cancel-btn').addEventListener('click', function () {
-        emailOverlay.classList.remove('active');
-    });
-
-    function buildAndSend() {
-        var dest  = document.getElementById('ei1').value.trim();
-        var dest2 = document.getElementById('ei2').value.trim();
-        if (!dest) { document.getElementById('ei1').focus(); return false; }
-
-        function g(cls) { var el = document.querySelector('.' + cls); return el ? (el.value || '—') : '—'; }
-        var nom=g('js-nom'), tel=g('js-tel'), email=g('js-email');
-        var marque=g('js-marque'), modele=g('js-modele'), acc=g('js-accessoires');
-        var sym=g('js-symptomes'), num=g('js-num'), date=g('js-date');
-
-        var sujet = 'Votre bon de dépôt N° PC-' + num + ' — DomiTechPC Assistance';
-        var corps =
-'Bonjour ' + nom + ',\n\n' +
-'Voici le récapitulatif de votre bon de dépôt :\n\n' +
-'────────────────────────────\n' +
-'BON DE DÉPÔT N° PC-' + num + '\nDate : ' + date + '\n' +
-'────────────────────────────\n\n' +
-'CLIENT\n  Nom / Prénom : ' + nom + '\n  Téléphone    : ' + tel + '\n  Email        : ' + email + '\n\n' +
-'MATÉRIEL DÉPOSÉ\n  Type / Marque  : ' + marque + '\n  Modèle / S/N   : ' + modele + '\n  Accessoires    : ' + acc + '\n\n' +
-'SYMPTÔMES / ÉTAT\n  ' + sym + '\n\n' +
-'────────────────────────────\n' +
-'ENGAGEMENT DE DIAGNOSTIC\nRecherche de panne facturée 45,00 € TTC.\nCette somme reste due que vous acceptiez ou refusiez le devis.\n\n' +
-'TVA non applicable, art. 293 B du CGI.\n' +
-'────────────────────────────\n\n' +
-'DomiTechPC Assistance\n06.95.50.70.97 | dtpc.assistance@gmail.com';
-
-        var to = dest2 ? dest + ',' + dest2 : dest;
-        var href = 'mailto:' + encodeURIComponent(to) +
-                   '?subject=' + encodeURIComponent(sujet) +
-                   '&body='    + encodeURIComponent(corps);
-        var a = document.createElement('a');
-        a.href = href;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        emailOverlay.classList.remove('active');
-        return false;
-    }
-
-    document.getElementById('email-send-btn').addEventListener('click', buildAndSend);
-    document.getElementById('ei1').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('ei2').focus(); }
-    });
-    document.getElementById('ei2').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); buildAndSend(); }
     });
 
 }());
